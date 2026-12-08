@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050509">
+<meta name="description" content="Private reference-based football game interface recreation build.">
+<title>eFootball 2027 — Private Reference Build</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="blue-decor" aria-hidden="true">
+  <span class="decor-pill decor-a"></span><span class="decor-slash decor-b"></span>
+  <span class="decor-pill decor-c"></span><span class="decor-slash decor-d"></span>
+</div>
+
+<header class="topbar">
+  <div class="currency-row">
+    <div class="currency coin-currency"><span class="coin-symbol">€</span><b id="coinBalance">500</b></div>
+    <div class="currency gp-currency"><span class="gp-symbol">G</span><b id="gpBalance">796,920</b></div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-action" title="Friends" data-action="friends">♟</button>
+    <button class="icon-action gift-action" title="Gifts" data-action="inbox">▣<i>5</i></button>
+    <button class="icon-action bell-action" title="Notifications" data-action="inbox">♟<i>4</i></button>
+    <button class="icon-action home-action" title="Home" data-screen="home">⌂</button>
+  </div>
+</header>
+
+<nav class="main-tabs" id="mainTabs" aria-label="Main tabs">
+  <button class="tab active" data-screen="home">Home</button>
+  <button class="tab" data-screen="shop">Shop<span class="tab-dot"></span></button>
+  <button class="tab" data-screen="academy">Academy</button>
+  <button class="tab" data-screen="extras">Extras</button>
+</nav>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="screen primary-screen active" id="screen-home">
+    <div class="home-carousel" aria-label="Featured events">
+      <button class="carousel-arrow left" data-action="promo-prev" aria-label="Previous event">‹</button>
+      <div class="promo-window">
+        <div class="promo-track" id="promoTrack">
+          <button class="promo-card" data-action="promo-detail" data-promo="FC Barcelona 26-27">
+            <img src="assets/promos/barcelona-pack.jpg" alt="FC Barcelona 26-27 pack"/>
+          </button>
+          <button class="promo-card" data-action="promo-detail" data-promo="Earthmover">
+            <img src="assets/promos/earthmover-home.jpg" alt="Earthmover featured player pack"/>
+          </button>
+          <button class="promo-card" data-action="promo-detail" data-promo="Iron Wall">
+            <img src="assets/promos/iron-wall.jpg" alt="Iron Wall featured player pack"/>
+          </button>
+        </div>
+      </div>
+      <button class="carousel-arrow right" data-action="promo-next" aria-label="Next event">›</button>
+    </div>
+    <div class="new-event-pill">New Event</div>
+    <div class="home-shortcuts">
+      <button class="shortcut shortcut-match" data-screen="match-modes"><span class="shortcut-icon">⚽</span><b>Match</b></button>
+      <button class="shortcut shortcut-team" data-screen="my-team"><span class="shortcut-icon">♙</span><b>My Team</b></button>
+      <button class="shortcut shortcut-contracts" data-screen="shop"><span class="shortcut-icon">♟+</span><b>Contracts</b></button>
+      <button class="shortcut shortcut-missions" data-screen="academy"><span class="shortcut-icon">♜</span><b>Missions</b></button>
+      <button class="shortcut shortcut-daily" data-action="daily"><span class="shortcut-icon">⚑</span><b>Daily Game</b></button>
+      <button class="shortcut shortcut-community" data-screen="extras"><span class="shortcut-icon">☷</span><b>Community</b></button>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="screen primary-screen" id="screen-shop">
+    <div class="page-title"><h1>Shop</h1><p>Featured packs and available items</p></div>
+    <div class="shop-grid">
+      <article class="shop-card"><img src="assets/promos/barcelona-pack.jpg" alt="Barcelona pack"><div><h2>FC Barcelona 26-27</h2><small>Remaining: 1</small><b>🟡 1,500</b><button data-action="shop-details">Details</button></div></article>
+      <article class="shop-card"><img src="assets/promos/iron-wall.jpg" alt="Iron Wall pack"><div><h2>Iron Wall</h2><small>Epic · Show Time</small><b>🟡 900</b><button data-action="shop-details">Details</button></div></article>
+      <article class="shop-card"><img src="assets/promos/earthmover-home.jpg" alt="Earthmover pack"><div><h2>Earthmover</h2><small>Show Time</small><b>🟡 1,500</b><button data-action="shop-details">Details</button></div></article>
+    </div>
+  </section>
+
+  <!-- ACADEMY -->
+  <section class="screen primary-screen" id="screen-academy">
+    <div class="page-title"><h1>Academy</h1><p>Training, missions and learning through play</p></div>
+    <div class="academy-grid">
+      <article class="academy-card"><div class="academy-art">01</div><h2>Basics of Defending</h2><p>Learn the basic defensive controls.</p><button data-action="academy-open">Details</button></article>
+      <article class="academy-card"><div class="academy-art">02</div><h2>Learning Through Pass</h2><p>Improve passing and possession.</p><button data-action="academy-open">Details</button></article>
+      <article class="academy-card"><div class="academy-art">03</div><h2>First Pitch</h2><p>Take your first steps on the pitch.</p><button data-screen="match-modes">Start</button></article>
+    </div>
+  </section>
+
+  <!-- EXTRAS -->
+  <section class="screen primary-screen" id="screen-extras">
+    <div class="page-title"><h1>Extras</h1><p>Additional game information and settings</p></div>
+    <div class="extras-grid">
+      <button class="extra-tile" data-action="inbox"><span>✉</span><b>Inbox</b><small>Event rewards and messages</small></button>
+      <button class="extra-tile" data-screen="play-settings"><span>⚙</span><b>Play Settings</b><small>Control and match settings</small></button>
+      <button class="extra-tile" data-action="badges"><span>♢</span><b>Badges</b><small>View collected badges</small></button>
+      <button class="extra-tile" data-action="user-info"><span>♙</span><b>User Personal Information</b><small>Review your account details</small></button>
+      <button class="extra-tile" data-action="gallery"><span>▧</span><b>Gallery</b><small>View gallery items</small></button>
+      <button class="extra-tile" data-action="block-list"><span>⊘</span><b>Block List</b><small>Manage blocked users</small></button>
+    </div>
+  </section>
+
+  <!-- MATCH MODE -->
+  <section class="screen sub-screen" id="screen-match-modes">
+    <div class="mode-cards">
+      <button class="mode-card tournament" data-action="select-mode" data-mode="Tournament">
+        <div class="mode-image">ROUND 3<br>RANKING EVENT</div><div class="mode-copy"><h2>Tournament</h2><p>Take part in tournament-based Events.</p></div>
+      </button>
+      <button class="mode-card events" data-action="select-mode" data-mode="Events">
+        <div class="mode-image">EVENTS</div><div class="mode-copy"><h2>Events</h2><p>Take part in Events and earn amazing rewards!</p></div>
+      </button>
+      <button class="mode-card league" data-action="select-mode" data-mode="eFootball League">
+        <div class="mode-image">eFOOTBALL<br>LEAGUE</div><div class="mode-copy"><h2>eFootball™ League</h2><p>Aim for Division promotion!</p></div>
+      </button>
+      <button class="mode-card firstpitch" data-action="select-mode" data-mode="First Pitch">
+        <div class="mode-image">FIRST PITCH</div><div class="mode-copy"><h2>First Pitch</h2><p>Win matches and develop your players.</p></div>
+      </button>
+    </div>
+    <div class="sub-bottom"><button class="back-btn" data-screen="home">〈 Back</button><button class="outline-blue" data-action="mode-guide">Mode Guide</button></div>
+  </section>
+
+  <!-- MY TEAM -->
+  <section class="screen sub-screen" id="screen-my-team">
+    <div class="myteam-layout">
+      <div class="myteam-menu">
+        <button data-screen="gameplan"><span class="menu-blue-icon">▣</span><b>Game Plan</b></button>
+        <button data-action="match-history"><span class="menu-blue-icon">▣</span><b>Match History</b></button>
+        <button data-action="event-settings"><span class="menu-blue-icon">⚙</span><b>Event Settings</b></button>
+        <button data-action="advice"><span class="menu-blue-icon">●</span><b>Advice</b></button>
+      </div>
+      <div class="myteam-panel">
+        <h1>Spanish Clubs</h1>
+        <h2>Next reward in 1,000 points</h2>
+        <div class="reward-box"><div class="gp-big">G</div><div><small>Rewards</small><b>30,000 GP</b></div></div>
+        <div class="team-stat"><span>🟢 Total Points</span><b>0</b></div>
+        <div class="team-stat"><span>🔵 Match Level</span><b>Legend</b></div>
+      </div>
+    </div>
+    <div class="sub-bottom"><button class="back-btn" data-screen="home">〈 Back</button></div>
+  </section>
+
+  <!-- GAME PLAN -->
+  <section class="screen sub-screen gameplan-screen" id="screen-gameplan">
+    <div class="gameplan-layout">
+      <aside class="team-rail">
+        <button class="manager-portrait" data-action="manager-details" title="Manager details"><img src="assets/manager-mourinho.jpg" alt="Manager portrait"></button>
+        <button class="crest-tile" data-action="club-details"><img src="assets/club-mdc.jpg" alt="Madrid Chamartin B crest"></button>
+        <button class="shirt-tile" data-action="shirt-home" aria-label="Home kit">👕</button>
+        <button class="shirt-tile" data-action="shirt-away" aria-label="Away kit">👕</button>
+        <button class="back-btn rail-back" data-screen="my-team">〈 Back</button>
+      </aside>
+      <div class="pitch-column">
+        <div class="pitch-heading"><b id="currentFormationLabel" data-screen="set-formation">5-2-1-2</b><b id="currentPlaystyleLabel" data-screen="set-formation">Long Ball Counter</b></div>
+        <div class="squad-pitch" id="squadPitch">
+          <div class="pitch-marking center-circle"></div><div class="pitch-marking halfway"></div>
+          <div class="pitch-marking box-top"></div><div class="pitch-marking box-bottom"></div><div class="pitch-marking goal-top"></div><div class="pitch-marking goal-bottom"></div>
+          <div class="pitch-cards" id="pitchCards">
+            <button class="player-card" data-slot="cf-left" style="left:32.6%;top:9.3%"><img src="assets/players/cf-left.jpg" alt="Centre forward card"></button>
+            <button class="player-card" data-slot="cf-right" style="left:54.8%;top:9.3%"><img src="assets/players/cf-right.jpg" alt="Centre forward card"></button>
+            <button class="player-card" data-slot="amf" style="left:43.8%;top:27.2%"><img src="assets/players/amf.jpg" alt="Attacking midfielder card"></button>
+            <button class="player-card" data-slot="dmf-left" style="left:32.6%;top:43.8%"><img src="assets/players/dmf-left.jpg" alt="Defensive midfielder card"></button>
+            <button class="player-card" data-slot="dmf-right" style="left:54.8%;top:43.8%"><img src="assets/players/dmf-right.jpg" alt="Defensive midfielder card"></button>
+            <button class="player-card" data-slot="lb" style="left:6.5%;top:60.1%"><img src="assets/players/lb.jpg" alt="Left back card"></button>
+            <button class="player-card" data-slot="cb-left" style="left:24.2%;top:63.5%"><img src="assets/players/cb-left.jpg" alt="Centre back card"></button>
+            <button class="player-card" data-slot="cb-mid" style="left:43.8%;top:63.5%"><img src="assets/players/cb-mid.jpg" alt="Centre back card"></button>
+            <button class="player-card" data-slot="cb-right" style="left:63.1%;top:63.5%"><img src="assets/players/cb-right.jpg" alt="Centre back card"></button>
+            <button class="player-card" data-slot="rb" style="left:80.8%;top:60.1%"><img src="assets/players/rb.jpg" alt="Right back card"></button>
+            <button class="player-card goalkeeper" data-slot="gk" style="left:43.8%;top:83.8%"><img src="assets/players/gk.jpg" alt="Goalkeeper card"></button>
+          </div>
+          <div class="pitch-tools"><button data-action="move-mode" title="Move players">✥</button><button data-action="swap-sides" title="Swap sides">⇧</button><button data-action="camera-mode" title="Camera view">◎</button></div>
+        </div>
+      </div>
+      <aside class="strength-rail">
+        <div class="collective-label">Collective<br>Strength</div>
+        <div class="collective-value" id="collectiveStrength">3205</div>
+        <button class="autopick-btn" data-action="auto-pick">Auto-Pick<br>Players</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SET FORMATION -->
+  <section class="screen sub-screen settings-reference-screen" id="screen-set-formation">
+    <div class="ref-page-heading"><h1>Set Formation</h1><p>Fluid Formations can be configured, and Formation presets can be selected.</p></div>
+    <div class="reference-panel formation-panel">
+      <button class="reference-row switch-row" data-action="fluid-toggle"><b>Fluid Formation</b><span class="switch" id="fluidSwitch"><i></i></span></button>
+      <button class="reference-row link-row" data-action="choose-formation"><b>Formation</b><span id="formationValue">5-2-1-2</span></button>
+      <button class="reference-row link-row" data-action="choose-attacking"><b>Attacking Formation</b><span id="attackingValue">5-2-1-2</span></button>
+      <button class="reference-row link-row" data-action="choose-defending"><b>Defensive Formation</b><span id="defendingValue">5-2-1-2</span></button>
+    </div>
+    <div class="settings-footer"><button class="back-btn" data-screen="gameplan">〈 Back</button></div>
+  </section>
+
+  <!-- PLAY SETTINGS -->
+  <section class="screen sub-screen settings-reference-screen" id="screen-play-settings">
+    <div class="ref-page-heading"><h1>Play Settings</h1><p>Basic Controls</p></div>
+    <div class="reference-panel controls-panel">
+      <button class="reference-row option-row" data-setting="Smart Assist"><b>Smart Assist</b><span id="v-smart">On　›</span></button>
+      <button class="reference-row option-row" data-setting="Control Type"><b>Control Type</b><span id="v-control">Virtual Pad　›</span></button>
+      <button class="reference-row option-row" data-setting="Directional Stick"><b>Directional Stick</b><span id="v-stick">Fixed　›</span></button>
+      <button class="reference-row option-row" data-setting="Cursor Change"><b>Cursor Change</b><span id="v-cursor">Assisted　›</span></button>
+      <button class="reference-row option-row" data-setting="Movement Input Range"><b>Movement Input Range</b><span id="v-range">Medium　›</span></button>
+      <button class="reference-row option-row" data-setting="Vibration"><b>Vibration</b><span id="v-vibration">Off　›</span></button>
+    </div>
+    <div class="settings-footer"><button class="back-btn" data-screen="gameplan">〈 Back</button><button class="outline-blue" data-screen="control-layout">Control Layout</button></div>
+  </section>
+
+  <!-- CONTROL LAYOUT -->
+  <section class="screen sub-screen settings-reference-screen" id="screen-control-layout">
+    <div class="control-tabs"><button class="control-tab active" data-control-side="attacking">Attacking</button><button class="control-tab" data-control-side="defending">Defending</button></div>
+    <div class="virtual-layout">
+      <div class="virtual-stick"><i></i></div>
+      <div class="virtual-actions attack-actions">
+        <button>Through</button><button>Shoot<br>(Clear)</button><button>Pass</button><button>Dash</button>
+      </div>
+      <div class="virtual-actions defend-actions hidden">
+        <button>Match-up</button><button>Tackle</button><button>Switch</button><button>Dash &amp;<br>Pressure</button>
+      </div>
+    </div>
+    <div class="settings-footer"><button class="back-btn" data-screen="play-settings">〈 Back</button><button class="round-tool" data-action="reset-controls">↶</button><button class="round-tool" data-action="move-controls">✥</button></div>
+  </section>
+
+  <!-- LIVE MATCH -->
+  <section class="screen sub-screen match-screen" id="screen-live-match">
+    <div class="match-video-wrap">
+      <video id="matchVideo" src="assets/reference-match.mp4" muted playsinline loop poster="assets/reference-match-poster.jpg" aria-label="Match gameplay reference clip"></video>
+    </div>
+    <div class="match-actions"><button class="back-btn" data-screen="match-modes">〈 Back</button><button class="outline-blue" data-action="video-toggle">Pause / Play</button><button class="outline-blue" data-action="toggle-sound">Sound Off</button><button class="outline-blue" data-screen="play-settings">Play Settings</button><button class="primary-blue" data-screen="match-result">Full Time Result 〉</button></div>
+    <p class="match-disclaimer">This is the supplied gameplay recording used as a visual reference. It is not a live, controllable 3D match engine.</p>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen sub-screen result-screen" id="screen-match-result">
+    <div class="result-heading"><h1>Madrid Chamartin B <b>0 <i>e</i> 3</b> Córdoba VB</h1><span>Full Time</span></div>
+    <div class="result-layout">
+      <img class="result-crest" src="assets/club-mdc-results.jpg" alt="Madrid Chamartin B crest">
+      <div class="result-table">
+      <div><b>48%</b><strong>Possession</strong><b>52%</b></div>
+      <div><b>1</b><strong>Shots</strong><b>0</b></div>
+      <div><b>1</b><strong>Shots on Target</strong><b>0</b></div>
+      <div><b>1</b><strong>Fouls</strong><b>0</b></div>
+      <div><b>1</b><strong>Offsides</strong><b>0</b></div>
+      <div><b>0</b><strong>Corner Kicks</strong><b>0</b></div>
+      <div><b>0</b><strong>Free Kicks</strong><b>1</b></div>
+      <div><b>25</b><strong>Passes</strong><b>26</b></div>
+      <div><b>17</b><strong>Successful Passes</strong><b>22</b></div>
+      <div><b>0</b><strong>Crosses</strong><b>0</b></div>
+      <div><b>4</b><strong>Interceptions</strong><b>4</b></div>
+      <div><b>2</b><strong>Tackles</strong><b>1</b></div>
+      <div><b>0</b><strong>Saves</strong><b>0</b></div>
+      </div>
+      <img class="result-crest" src="assets/club-cordoba.jpg" alt="Córdoba VB crest">
+    </div>
+    <div class="result-next"><button class="primary-blue" data-screen="home">Next 〉</button></div>
+    <p class="match-disclaimer">Displayed figures are transcribed from the supplied match recording.</p>
+  </section>
+</main>
+
+<div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" data-action="close-modal" aria-label="Close">×</button>
+    <h2 id="modalTitle">Details</h2>
+    <div id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"><button class="primary-blue" data-action="close-modal">Done</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer class="build-footer">PRIVATE REFERENCE BUILD · 2027 <span>Locally stored prototype</span></footer>
+<script src="js/app.js"></script>
+</body>
+</html>
