@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050509">
+<meta name="description" content="Private reference-based football game interface recreation build.">
+<title>eFootball 2027 — Private Reference Build</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap');
+:root{
+ --black:#050508;--nav:#1d1e25;--panel:#1d1e25;--blue:#078aff;--blue2:#00c4ec;--yellow:#fff000;
+ --text:#fff;--muted:#92939b;--line:#33343d;--green:#2bc56b;--body:'Roboto Condensed','Arial Narrow',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--black);color:var(--text);font-family:var(--body)}
+body{min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #0daaff;outline-offset:2px}
+.blue-decor{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.decor-pill,.decor-slash{position:absolute;display:block;background:linear-gradient(110deg,#030052,#080c9c);opacity:.92}
+.decor-pill{height:9vh;min-height:62px;border-radius:0 80px 80px 0}
+.decor-a{left:-35px;top:13%;width:310px}
+.decor-b{left:4%;top:23%;width:145px;height:29vh;transform:skew(-41deg);transform-origin:top left}
+.decor-c{right:6%;top:53%;width:44vw;height:21vh;border-radius:90px 0 0 90px}
+.decor-d{right:3%;bottom:-16%;width:150px;height:40vh;transform:skew(-42deg)}
+.topbar{height:42px;position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 6.4%;background:#020204}
+.currency-row,.top-actions{display:flex;align-items:center;gap:clamp(28px,9vw,150px)}
+.currency{display:flex;align-items:center;gap:8px;font-size:21px;letter-spacing:.2px}
+.currency b{font-weight:500}
+.coin-symbol,.gp-symbol{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-weight:900;font-size:18px;line-height:1}
+.coin-symbol{color:#fff9a3;background:linear-gradient(#ffe35b,#c78d00);border:2px solid #ffdc48;box-shadow:0 0 0 1px #835e00}
+.gp-symbol{color:#d4d7ff;background:#11118e;border:2px solid #666bff;font-size:16px}
+.top-actions{gap:clamp(22px,4vw,70px);margin-left:auto}
+.icon-action{position:relative;border:0;background:none;color:#078cff;font-size:28px;line-height:1;padding:1px 4px;min-width:30px}
+.icon-action i{position:absolute;right:-8px;top:-7px;width:23px;height:23px;border-radius:50%;background:#f34242;color:white;font-size:15px;font-style:normal;display:grid;place-items:center;font-weight:700}
+.home-action{font-size:34px;display:none}
+.main-tabs{height:60px;width:min(74%,1180px);margin:30px auto 0;position:relative;z-index:5;border-radius:30px;background:#1d1e25;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.tab{border:0;background:transparent;color:#f5f5f6;font-size:26px;font-weight:600;position:relative}
+.tab.active{background:#898a8d;border-radius:30px;color:white}
+.tab-dot{position:absolute;width:13px;height:13px;border-radius:50%;background:#ff9900;top:-1px;right:20%;box-shadow:0 0 0 2px #1d1e25}
+#app{position:relative;z-index:2}
+.screen{display:none;position:relative;animation:screenIn .18s ease}
+.screen.active{display:block}
+@keyframes screenIn{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+.primary-screen{padding:28px 4.5% 58px}
+.sub-screen{padding:27px 1.25% 58px;min-height:calc(100vh - 52px)}
+body.sub-mode .main-tabs{display:none}
+body.match-mode .topbar{display:none}
+body.gameplan-mode .topbar{position:absolute;top:0;left:0;width:100%;z-index:10}
+body.sub-mode .home-action{display:inline-block}
+body.sub-mode .top-actions .icon-action:not(.home-action){display:none}
+body.sub-mode .top-actions{gap:24px}
+body.sub-mode .topbar{height:42px}
+.home-carousel{height:min(44vh,312px);min-height:185px;width:110%;margin-left:-5%;position:relative;display:flex;align-items:center}
+.promo-window{width:100%;height:100%;overflow:hidden;border-radius:24px;position:relative}
+.promo-track{display:flex;gap:18px;height:100%;width:100%;transition:transform .35s ease;will-change:transform}
+.promo-card{height:100%;flex:0 0 73%;border:0;padding:0;background:#151728;overflow:hidden;border-radius:24px}
+.promo-card img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.carousel-arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:40px;height:50px;border:0;border-radius:24px;background:#050509a6;color:#fff;font-size:40px;line-height:1}
+.carousel-arrow.left{left:-28px}.carousel-arrow.right{right:-28px}
+.new-event-pill{position:relative;margin:-3px auto 22px;width:220px;text-align:center;background:#a5ffff;color:#06242a;border:2px solid #08c4c9;border-radius:24px;padding:4px;font-size:17px;font-weight:700}
+.home-shortcuts{width:min(82.5%,1200px);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.shortcut{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:18px;text-shadow:0 1px 2px #000;padding:0}
+.shortcut-icon{width:clamp(92px,10vw,160px);height:clamp(84px,9vw,140px);border-radius:24px;display:grid;place-items:center;font-size:clamp(42px,5vw,68px);font-weight:800;color:white;box-shadow:inset 0 1px 0 #ffffff50}
+.shortcut-match .shortcut-icon{background:linear-gradient(145deg,#06dec4,#00a9cd)}
+.shortcut-team .shortcut-icon{background:linear-gradient(145deg,#ff3080,#dc003d)}
+.shortcut-contracts .shortcut-icon{background:linear-gradient(145deg,#d000db,#8500bf)}
+.shortcut-missions .shortcut-icon{background:linear-gradient(145deg,#aaff00,#5fc900)}
+.shortcut-daily .shortcut-icon{background:linear-gradient(145deg,#ffc900,#e78e00)}
+.shortcut-community .shortcut-icon{background:linear-gradient(145deg,#7778ff,#4d35d8)}
+.page-title{max-width:1360px;margin:0 auto 24px}
+.page-title h1{font-size:clamp(30px,4vw,52px);margin:0 0 6px;color:var(--yellow);font-weight:900}
+.page-title p{margin:0;color:#aeb0ba;font-size:19px}
+.shop-grid,.academy-grid,.extras-grid{width:min(96%,1350px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.shop-card,.academy-card{background:#1d1e25;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px #0005}
+.shop-card>img{width:100%;height:190px;object-fit:cover;display:block}
+.shop-card>div{padding:17px;display:grid;gap:10px}
+.shop-card h2,.academy-card h2{margin:0;font-size:24px}
+.shop-card small{color:#b3b5bd;font-size:16px}
+.shop-card b{color:#ffd43b;font-size:21px}
+.shop-card button,.academy-card button{background:transparent;border:1px solid #078aff;color:#078aff;border-radius:8px;padding:9px 15px}
+.academy-card{padding:16px}
+.academy-art{height:160px;background:linear-gradient(135deg,#112a7f,#0fc8da,#e5e600);border-radius:10px;display:grid;place-items:center;font-size:86px;font-weight:900;color:#fff8}
+.academy-card p{color:#aeb0ba;font-size:17px;min-height:45px}
+.extras-grid{grid-template-columns:repeat(3,1fr)}
+.extra-tile{min-height:135px;background:#1d1e25;border:0;border-radius:16px;text-align:left;padding:18px 22px;display:grid;grid-template-columns:54px 1fr;grid-template-rows:1fr auto;column-gap:14px;align-items:center}
+.extra-tile span{grid-row:span 2;width:50px;height:50px;border-radius:50%;background:#078aff;color:#fff;display:grid;place-items:center;font-size:30px}
+.extra-tile b{font-size:21px}.extra-tile small{color:#9b9da5;font-size:15px}
+.mode-cards{width:min(96%,1380px);margin:14px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.mode-card{height:min(58vh,445px);min-height:300px;border:0;padding:0;border-radius:22px;overflow:hidden;text-align:left;background:#202129;display:flex;flex-direction:column}
+.mode-image{height:58%;display:grid;place-items:center;text-align:center;font-size:clamp(18px,2vw,30px);font-weight:900;letter-spacing:1px;color:white;text-shadow:0 3px 8px #000;background:linear-gradient(145deg,#f62c84,#08147d 50%,#11bde9)}
+.events .mode-image{background:linear-gradient(145deg,#111f6b,#cf164e,#0d3f92)}
+.league .mode-image{background:linear-gradient(145deg,#6c9acb,#d5edff,#1b1c2d);color:#07154a}
+.firstpitch .mode-image{background:linear-gradient(135deg,#f0a2cd,#0f7caa,#12152a)}
+.mode-copy{padding:18px 20px;flex:1}
+.mode-copy h2{font-size:clamp(19px,2vw,27px);margin:0 0 8px}
+.mode-copy p{font-size:clamp(16px,1.5vw,21px);line-height:1.35;margin:0;color:#f2f2f5}
+.sub-bottom{display:flex;justify-content:space-between;align-items:center;width:min(96%,1380px);margin:20px auto 0}
+.back-btn,.primary-blue,.outline-blue{height:48px;min-width:210px;padding:0 22px;border-radius:8px;font-size:21px;font-weight:600}
+.back-btn,.primary-blue{border:0;background:linear-gradient(100deg,#098bff,#00c9e9);color:#fff;text-align:left}
+.outline-blue{border:1px solid #34343c;background:#07070a;color:#078aff;text-align:center}
+.myteam-layout{display:grid;grid-template-columns:32% 1fr;gap:22px;width:min(76.5%,1224px);margin:10px auto 0;min-height:420px}
+.myteam-menu{display:grid;align-content:start;gap:16px}
+.myteam-menu button{background:#fff;color:#121218;border:0;border-radius:24px;min-height:84px;padding:10px 22px;display:flex;align-items:center;gap:20px;text-align:left;font-size:23px}
+.menu-blue-icon{font-size:36px;color:#078aff}
+.myteam-panel{border-radius:24px;background:#1d1e25;padding:26px 32px}
+.myteam-panel h1{font-size:35px;color:var(--yellow);margin:0 0 15px}
+.myteam-panel h2{font-size:25px;margin:0 0 14px}
+.reward-box{height:92px;border-radius:16px;background:#30313a;display:flex;align-items:center;gap:18px;padding:14px 20px;margin-bottom:20px}
+.gp-big{height:70px;width:70px;display:grid;place-items:center;border-radius:50%;background:#1717a4;border:7px solid #8287ff;font-weight:900;font-size:44px}
+.reward-box small,.reward-box b{display:block}.reward-box small{color:#b5b7c0;font-size:16px}.reward-box b{font-size:24px;font-weight:500}
+.team-stat{display:flex;justify-content:space-between;font-size:24px;padding:10px 6px}
+.team-stat b{color:#a3a4ad}
+.gameplan-screen{padding:0;min-height:100vh;height:100vh;margin-top:0;overflow:hidden}
+.gameplan-layout{display:grid;grid-template-columns:23.6% 52.8% 23.6%;height:100%;min-height:500px}
+.team-rail{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:transparent;padding:26px 18px 75px}
+.manager-portrait,.crest-tile,.shirt-tile{padding:0;border:0;background:#fff;border-radius:22px;overflow:hidden;display:grid;place-items:center;width:120px;height:120px}
+.manager-portrait{background:transparent;border:3px solid #d6e8ff;border-radius:25px}
+.manager-portrait img,.crest-tile img{width:100%;height:100%;object-fit:cover}
+.shirt-tile{color:#02a9ef;font-size:63px}
+.rail-back{position:absolute;bottom:34px;left:27%;min-width:0;width:81%;height:60px;background:#47474d;color:#aeb0b8}
+.pitch-column{position:relative;border-left:4px solid #30313a;border-right:4px solid #30313a;background:#102416;min-width:0}
+.pitch-heading{position:absolute;top:14px;left:4%;right:4%;display:flex;justify-content:space-between;z-index:5;font-size:22px;font-weight:800;text-shadow:0 2px 3px #000}.pitch-heading b{cursor:pointer}
+.squad-pitch{position:absolute;inset:0;overflow:hidden;background:
+ radial-gradient(ellipse at 48% 52%,#305a2c 0,#163717 55%,#07180b 100%),
+ repeating-linear-gradient(90deg,#163d1c 0 10%,#1a481f 10% 20%);}
+.squad-pitch:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff06 0 9%,transparent 9% 18%)}
+.pitch-marking{position:absolute;border:2px solid #b6c6b64d;pointer-events:none}
+.center-circle{left:35%;top:-11%;width:30%;height:26%;border-radius:50%}
+.halfway{left:0;right:0;top:49%;border-width:1px 0 0}
+.box-top{left:20%;right:20%;top:-1%;height:20%;border-top:0}
+.box-bottom{left:20%;right:20%;bottom:-1%;height:20%;border-bottom:0}
+.goal-top{width:20%;height:5%;left:40%;top:-1%;border-top:0}
+.goal-bottom{width:20%;height:5%;left:40%;bottom:-1%;border-bottom:0}
+.pitch-cards{position:absolute;inset:0}
+.player-card{position:absolute;width:clamp(64px,6.5vw,106px);height:clamp(68px,7.4vw,108px);border:3px solid #19c8f4;border-radius:17px;padding:0;overflow:hidden;background:#121a28;box-shadow:0 0 7px #00daff55;transform:translate(-50%,0);z-index:3;text-align:left}
+.player-card:nth-child(odd){border-color:#1bdb42}
+.player-card img{width:100%;height:100%;object-fit:cover;display:block}
+.player-card span{position:absolute;left:2px;top:1px;font-size:clamp(9px,.9vw,15px);font-weight:800;line-height:.94;text-shadow:0 1px 3px #000;background:#0002}
+.player-card span b{font-size:1.25em}
+.player-card.selected{outline:3px solid #fff500;outline-offset:2px;z-index:4}
+.pitch-tools{position:absolute;bottom:6%;left:0;right:0;height:66px;display:block;pointer-events:none}
+.pitch-tools button{position:absolute;bottom:0;pointer-events:auto;width:66px;height:66px;border-radius:50%;border:3px solid #fff;background:#0005;color:#fff;font-size:38px}
+.pitch-tools button:nth-child(1){left:24%}.pitch-tools button:nth-child(2){left:67%}.pitch-tools button:nth-child(3){left:84%}
+.strength-rail{position:relative;padding:90px 14% 100px;display:flex;flex-direction:column;align-items:center}
+.collective-label{text-align:center;color:#a8a8b1;font-size:24px;line-height:1.25;font-weight:600}
+.collective-value{margin:20px 0 0;color:var(--yellow);font-size:58px;font-weight:900;letter-spacing:-2px}
+.autopick-btn{position:absolute;right:29%;bottom:17%;border:0;border-radius:22px;background:#34353e;color:#078aff;padding:18px 23px;font-size:21px;font-weight:600}
+.formation-mini{position:absolute;right:12%;bottom:12%;border:1px solid #078aff;background:#090a0d;color:#078aff;border-radius:8px;padding:10px 16px;font-size:17px}
+.gameplan-bottom{height:54px;display:flex;align-items:center;gap:14px;padding:0 7%;background:#040407;border-top:1px solid #1c1d25}
+.gameplan-bottom>span{margin-right:auto;color:#999ba4;font-size:15px}
+.gameplan-bottom .back-btn,.gameplan-bottom .outline-blue,.gameplan-bottom .primary-blue{height:39px;min-width:160px;font-size:17px;border-radius:7px}
+.settings-reference-screen{padding:15px 1.25% 54px;min-height:calc(100vh - 42px)}
+.ref-page-heading{width: min(80%,1250px);margin:0 auto 24px}
+.ref-page-heading h1{font-size:42px;font-weight:900;color:var(--yellow);margin:0 0 17px}
+.ref-page-heading p{font-size:20px;color:#96969f;margin:0}
+.reference-panel{width:100%;margin:0 auto;background:#1d1e25;padding:0 12%}
+.reference-row{width:100%;min-height:58px;border:0;border-bottom:1px solid #34353d;background:transparent;display:flex;align-items:center;justify-content:space-between;text-align:left;color:white;padding:0;font-size:22px}
+.reference-row:last-child{border-bottom:0}
+.reference-row b{font-weight:600}
+.link-row b{color:#078aff}
+.reference-row span{color:#078aff}
+.switch{width:60px;height:30px;border-radius:20px;background:#55565f;padding:4px;display:flex;justify-content:flex-start}
+.switch i{width:22px;height:22px;border-radius:50%;background:white;display:block;transition:transform .2s}
+.switch.on{background:#2dc76b;justify-content:flex-end}
+.link-row span{display:none}
+.formation-panel{padding-top:0;padding-bottom:0}
+.formation-panel .reference-row{min-height:60px}
+.settings-footer{display:flex;align-items:center;gap:16px;margin:24px 7% 0}
+.controls-panel{padding-top:0}
+.option-row span{font-size:22px;color:#d5d5db}
+.control-tabs{width:min(78%,1200px);height:58px;margin:0 auto 10px;background:#1d1e25;border-radius:40px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.control-tab{border:0;background:transparent;color:#fff;font-size:24px;font-weight:600}
+.control-tab.active{background:#898a8d;border-radius:40px}
+.virtual-layout{height:calc(100vh - 230px);min-height:340px;position:relative;width:100%}
+.virtual-stick{position:absolute;left:12%;bottom:12%;width:116px;height:116px;border-radius:50%;background:#eee9;border:2px solid #ddd;box-shadow:0 0 0 12px #ffffff17;display:grid;place-items:center}
+.virtual-stick i{width:48px;height:48px;border-radius:50%;background:#f8f8f8;border:1px solid #ddd}
+.virtual-actions{position:absolute;right:7%;bottom:8%;width:270px;height:245px}
+.virtual-actions button{position:absolute;width:102px;height:102px;border-radius:50%;border:5px solid #234d2e;background:radial-gradient(circle at 35% 28%,#94c78b,#356d3f 58%,#154b29);box-shadow:inset 0 0 0 3px #94c49a66,0 0 8px #0007;color:white;font-size:18px;font-weight:700}
+.virtual-actions button:nth-child(1){left:0;top:0}
+.virtual-actions button:nth-child(2){right:0;top:-36px}
+.virtual-actions button:nth-child(3){left:-30px;bottom:0}
+.virtual-actions button:nth-child(4){right:0;bottom:-8px}
+.hidden{display:none!important}
+.round-tool{width:65px;height:65px;border-radius:50%;border:2px solid white;background:#050508;color:white;font-size:32px;margin-left:auto}
+.round-tool+ .round-tool{margin-left:0}
+.match-screen{padding:0 0 55px;min-height:100vh}
+.match-video-wrap{width:min(100%,1600px);aspect-ratio:1600/720;margin:0 auto;background:#030407;position:relative;border:1px solid #262731;overflow:hidden}
+.match-video-wrap video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.match-actions{width:min(96%,1400px);margin:15px auto 0;display:flex;align-items:center;gap:14px}
+.match-actions .primary-blue{margin-left:auto}
+.match-disclaimer{width:min(96%,1400px);margin:9px auto;color:#8f9199;font-size:14px}
+.result-screen{padding:0 0 58px;background-image:url("../assets/reference/stadium-top.jpg");background-position:top center;background-repeat:no-repeat;background-size:100% 110px;position:relative}
+.result-screen:after{content:"";position:absolute;left:0;right:0;bottom:0;height:108px;background:url("../assets/reference/pitch-bottom.jpg") center/cover no-repeat;z-index:0}.result-screen>*{position:relative;z-index:1}
+.result-heading{width:100%;margin:108px auto 0;text-align:center;background:#070878;padding:12px 10px;color:var(--yellow);font-size:29px}
+.result-heading h1{margin:0 0 3px;font-size:32px}
+.result-heading h1 b{margin:0 20px;color:white}
+.result-heading h1 i{font-style:normal;color:var(--yellow)}
+.result-heading span{font-weight:700}
+.result-layout{min-height:430px;width:100%;padding:20px 7%;display:grid;grid-template-columns:1fr minmax(450px,1.5fr) 1fr;gap:5%;align-items:center;background:repeating-linear-gradient(135deg,#060978 0 105px,#f0e600 105px 205px,#060978 205px 295px)}
+.result-crest{width:clamp(100px,10vw,162px);height:clamp(100px,10vw,162px);object-fit:cover;justify-self:center}
+.result-table{width:100%;margin:auto;background:#060763;border-top:2px solid #f4ed00}
+.result-table>div{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;min-height:31px;border-bottom:1px solid #e6e500;color:var(--yellow);font-size:19px;text-align:center}
+.result-table>div b:first-child{text-align:right;padding-right:20px}
+.result-table>div b:last-child{text-align:left;padding-left:20px}
+.result-table>div strong{font-weight:700}
+.result-next{position:relative;z-index:1;display:flex;justify-content:flex-end;margin:0 7% 12px}
+.result-next .primary-blue{min-width:250px}
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center;padding:16px}
+.modal{width:min(660px,96vw);max-height:90vh;overflow:auto;background:#fff;color:#15151b;border-radius:18px;padding:27px 30px 22px;position:relative;box-shadow:0 20px 70px #000a}
+.modal h2{margin:0 45px 18px 0;font-size:29px}
+.modal-close{position:absolute;right:17px;top:12px;border:0;background:transparent;color:#078aff;font-size:38px}
+.modal-body{font-size:18px}
+.modal-footer{display:flex;justify-content:flex-end;margin-top:22px}
+.modal-footer button{height:45px;min-width:160px;border-radius:8px}
+.modal .primary-blue{color:#078aff;background:#d1e4f5;text-align:center}
+.choice-list{display:grid;gap:8px}
+.choice-option{border:0;border-bottom:1px solid #ddd;background:transparent;padding:13px 5px;display:flex;justify-content:space-between;text-align:left;color:#222;font-size:20px}
+.choice-option.selected{color:#078aff;font-weight:800}
+.profile-modal{display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:center}
+.profile-modal img{width:118px;height:118px;object-fit:contain;background:#101421;border-radius:14px}
+.profile-modal .profile-meta{display:grid;gap:8px}
+.profile-modal p{margin:0;color:#50515b}
+.profile-attributes{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.profile-attributes span{background:#f1f2f5;padding:8px;border-radius:6px;text-align:center}
+.toast{position:fixed;z-index:60;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1d1e25;color:#fff;padding:11px 19px;border-radius:9px;box-shadow:0 5px 20px #0008;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.build-footer{position:relative;z-index:2;margin:0 4.5%;border-top:1px solid #252631;padding:8px 0 12px;color:#656773;font-size:11px;letter-spacing:1px;display:flex;justify-content:space-between}
+.build-footer span{letter-spacing:0}
+
+/* Landscape reference proportions and small-screen safety */
+@media(max-width:900px){
+ .topbar{padding:0 3%}
+ .currency-row{gap:24px}
+ .top-actions{gap:17px}
+ .currency{font-size:17px}
+ .main-tabs{width:92%;height:44px;margin-top:10px}
+ .tab{font-size:20px}
+ .primary-screen{padding:14px 3% 58px}
+ .home-carousel{width:100%;height:min(34vh,230px);min-height:135px}
+ .home-shortcuts{width:100%;gap:8px}
+ .shortcut{font-size:15px}
+ .shortcut-icon{width:clamp(58px,12vw,90px);height:clamp(58px,12vw,90px);border-radius:16px}
+ .mode-cards{gap:10px}
+ .mode-card{min-height:260px}
+ .mode-copy{padding:12px}
+ .myteam-layout{grid-template-columns:34% 1fr;gap:12px}
+ .myteam-menu button{min-height:65px;font-size:18px;padding:8px}
+ .myteam-panel{padding:20px}
+ .gameplan-layout{grid-template-columns:18% 64% 18%}
+ .team-rail{gap:10px}
+ .manager-portrait,.crest-tile,.shirt-tile{width:80px;height:80px;border-radius:14px}
+ .shirt-tile{font-size:45px}
+ .rail-back{min-width:0;width:90%;left:5%;font-size:17px}
+ .strength-rail{padding-left:3%;padding-right:3%}
+ .collective-label{font-size:19px}
+ .collective-value{font-size:42px}
+ .autopick-btn{right:2%;font-size:16px;padding:12px 9px}
+ .formation-mini{right:2%;font-size:13px}
+ .gameplan-bottom{padding:0 2%;gap:7px}
+ .gameplan-bottom .back-btn,.gameplan-bottom .outline-blue,.gameplan-bottom .primary-blue{min-width:120px;font-size:14px}
+ .reference-panel{padding-left:6%;padding-right:6%}
+ .ref-page-heading{width:88%}
+ .result-table{width:100%}
+}
+@media(max-width:620px){
+ .topbar{height:38px}
+ .currency{font-size:14px;gap:5px}
+ .coin-symbol,.gp-symbol{width:20px;height:20px;font-size:13px}
+ .currency-row{gap:15px}
+ .top-actions{gap:10px}
+ .icon-action{font-size:21px;min-width:24px}
+ .icon-action i{width:17px;height:17px;font-size:11px}
+ .main-tabs{margin-top:6px;height:38px;width:94%}
+ .tab{font-size:17px}
+ .primary-screen{padding-top:12px}
+ .home-carousel{height:23vh;min-height:120px}
+ .carousel-arrow{width:28px;height:40px;font-size:31px}
+ .new-event-pill{font-size:13px;width:150px;padding:3px}
+ .home-shortcuts{grid-template-columns:repeat(3,1fr);row-gap:11px}
+ .shortcut{font-size:14px}
+ .shortcut-icon{width:64px;height:64px;font-size:34px;border-radius:15px}
+ .shop-grid,.academy-grid{grid-template-columns:1fr}
+ .extras-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .extra-tile{min-height:108px;padding:11px;grid-template-columns:38px 1fr;column-gap:8px}
+ .extra-tile span{width:36px;height:36px;font-size:21px}
+ .extra-tile b{font-size:16px}.extra-tile small{font-size:12px}
+ .mode-cards{grid-template-columns:repeat(2,1fr)}
+ .mode-card{height:250px;min-height:0}
+ .mode-copy h2{font-size:18px}.mode-copy p{font-size:14px}
+ .sub-bottom{margin-top:12px}
+ .back-btn,.primary-blue,.outline-blue{min-width:0;height:40px;font-size:16px;padding:0 14px}
+ .myteam-layout{grid-template-columns:1fr}
+ .myteam-menu{grid-template-columns:repeat(2,1fr)}
+ .myteam-menu button{min-height:60px;border-radius:14px;font-size:15px;gap:8px}
+ .menu-blue-icon{font-size:24px}
+ .myteam-panel{padding:15px}
+ .myteam-panel h1{font-size:26px}
+ .myteam-panel h2{font-size:19px}
+ .gameplan-screen{height:100vh;min-height:100vh;overflow:hidden}
+ .gameplan-layout{grid-template-columns:65px 1fr 72px;height:100%;min-height:420px}
+ .team-rail{padding:10px 3px 58px;gap:8px}
+ .manager-portrait,.crest-tile,.shirt-tile{width:52px;height:52px;border-radius:10px}
+ .shirt-tile{font-size:30px}
+ .rail-back{font-size:12px;height:37px;width:90%;left:5%;padding:0 3px}
+ .pitch-column{border-width:2px}
+ .pitch-heading{font-size:13px;top:8px}
+ .player-card{width:clamp(39px,11vw,65px);height:clamp(42px,12vw,70px);border-width:2px;border-radius:9px}
+ .player-card span{font-size:8px}
+ .pitch-tools{left:4%;right:4%;bottom:2%}
+ .pitch-tools{height:35px}.pitch-tools button{width:35px;height:35px;font-size:22px;border-width:1px}
+ .strength-rail{padding:45px 2px 70px}
+ .collective-label{font-size:14px}
+ .collective-value{font-size:29px;margin-top:10px}
+ .autopick-btn{right:0;bottom:21%;font-size:11px;padding:7px 4px;border-radius:10px}
+ .formation-mini{right:0;bottom:7%;font-size:10px;padding:6px 2px}
+ .gameplan-bottom{height:46px;flex-wrap:wrap}
+ .gameplan-bottom>span{display:none}
+ .gameplan-bottom .back-btn,.gameplan-bottom .outline-blue,.gameplan-bottom .primary-blue{min-width:0;flex:1;height:34px;font-size:12px;padding:0 4px}
+ .ref-page-heading{width:92%;margin-bottom:16px}
+ .ref-page-heading h1{font-size:31px;margin-bottom:9px}
+ .ref-page-heading p{font-size:15px}
+ .reference-panel{padding:0 5%}
+ .reference-row{min-height:49px;font-size:17px}
+ .option-row span{font-size:15px}
+ .settings-footer{margin:17px 3% 0}
+ .settings-footer>*{min-width:0}
+ .virtual-layout{min-height:300px}
+ .virtual-stick{width:73px;height:73px;left:7%;bottom:14%}
+ .virtual-stick i{width:31px;height:31px}
+ .virtual-actions{right:3%;bottom:6%;width:175px;height:170px}
+ .virtual-actions button{width:68px;height:68px;font-size:12px;border-width:3px}
+ .virtual-actions button:nth-child(2){top:-18px}
+ .virtual-actions button:nth-child(3){left:-22px}
+ .control-tabs{width:94%;height:43px}
+ .control-tab{font-size:17px}
+ .match-screen{padding:10px 1%}
+ .match-video-wrap{aspect-ratio:20/9}
+ .match-actions{flex-wrap:wrap}
+ .match-actions button{flex:1}
+ .result-heading{font-size:18px;padding:12px 4px}
+ .result-heading h1{font-size:19px}
+ .result-layout{grid-template-columns:66px minmax(0,1fr) 66px;gap:8px;padding:12px 3%;min-height:0}
+ .result-crest{width:60px;height:60px}
+ .result-table>div{font-size:12px;min-height:23px}
+ .result-next{margin:8px 3%}
+ .result-next .primary-blue{min-width:140px}
+ .result-heading h1 b{margin:0 6px}
+ .result-table{width:100%}
+ .result-table>div{font-size:14px;min-height:27px}
+ .result-table>div b:first-child{padding-right:8px}
+ .result-table>div b:last-child{padding-left:8px}
+ .build-footer{margin:0 3%;font-size:9px}
+}
+@media(orientation:portrait) and (max-width:620px){
+ .gameplan-screen{height:auto}
+ .gameplan-layout{height:70vh;min-height:440px}
+ .player-card{width:clamp(34px,9vw,60px);height:clamp(38px,10vw,62px)}
+}
+
+</style>
+</head>
+<body>
+<div class="blue-decor" aria-hidden="true">
+  <span class="decor-pill decor-a"></span><span class="decor-slash decor-b"></span>
+  <span class="decor-pill decor-c"></span><span class="decor-slash decor-d"></span>
+</div>
+
+<header class="topbar">
+  <div class="currency-row">
+    <div class="currency coin-currency"><span class="coin-symbol">€</span><b id="coinBalance">500</b></div>
+    <div class="currency gp-currency"><span class="gp-symbol">G</span><b id="gpBalance">796,920</b></div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-action" title="Friends" data-action="friends">♟</button>
+    <button class="icon-action gift-action" title="Gifts" data-action="inbox">▣<i>5</i></button>
+    <button class="icon-action bell-action" title="Notifications" data-action="inbox">♟<i>4</i></button>
+    <button class="icon-action home-action" title="Home" data-screen="home">⌂</button>
+  </div>
+</header>
+
+<nav class="main-tabs" id="mainTabs" aria-label="Main tabs">
+  <button class="tab active" data-screen="home">Home</button>
+  <button class="tab" data-screen="shop">Shop<span class="tab-dot"></span></button>
+  <button class="tab" data-screen="academy">Academy</button>
+  <button class="tab" data-screen="extras">Extras</button>
+</nav>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="screen primary-screen active" id="screen-home">
+    <div class="home-carousel" aria-label="Featured events">
+      <button class="carousel-arrow left" data-action="promo-prev" aria-label="Previous event">‹</button>
+      <div class="promo-window">
+        <div class="promo-track" id="promoTrack">
+          <button class="promo-card" data-action="promo-detail" data-promo="FC Barcelona 26-27">
+            <img src="assets/promos/barcelona-pack.jpg" alt="FC Barcelona 26-27 pack"/>
+          </button>
+          <button class="promo-card" data-action="promo-detail" data-promo="Earthmover">
+            <img src="assets/promos/earthmover-home.jpg" alt="Earthmover featured player pack"/>
+          </button>
+          <button class="promo-card" data-action="promo-detail" data-promo="Iron Wall">
+            <img src="assets/promos/iron-wall.jpg" alt="Iron Wall featured player pack"/>
+          </button>
+        </div>
+      </div>
+      <button class="carousel-arrow right" data-action="promo-next" aria-label="Next event">›</button>
+    </div>
+    <div class="new-event-pill">New Event</div>
+    <div class="home-shortcuts">
+      <button class="shortcut shortcut-match" data-screen="match-modes"><span class="shortcut-icon">⚽</span><b>Match</b></button>
+      <button class="shortcut shortcut-team" data-screen="my-team"><span class="shortcut-icon">♙</span><b>My Team</b></button>
+      <button class="shortcut shortcut-contracts" data-screen="shop"><span class="shortcut-icon">♟+</span><b>Contracts</b></button>
+      <button class="shortcut shortcut-missions" data-screen="academy"><span class="shortcut-icon">♜</span><b>Missions</b></button>
+      <button class="shortcut shortcut-daily" data-action="daily"><span class="shortcut-icon">⚑</span><b>Daily Game</b></button>
+      <button class="shortcut shortcut-community" data-screen="extras"><span class="shortcut-icon">☷</span><b>Community</b></button>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="screen primary-screen" id="screen-shop">
+    <div class="page-title"><h1>Shop</h1><p>Featured packs and available items</p></div>
+    <div class="shop-grid">
+      <article class="shop-card"><img src="assets/promos/barcelona-pack.jpg" alt="Barcelona pack"><div><h2>FC Barcelona 26-27</h2><small>Remaining: 1</small><b>🟡 1,500</b><button data-action="shop-details">Details</button></div></article>
+      <article class="shop-card"><img src="assets/promos/iron-wall.jpg" alt="Iron Wall pack"><div><h2>Iron Wall</h2><small>Epic · Show Time</small><b>🟡 900</b><button data-action="shop-details">Details</button></div></article>
+      <article class="shop-card"><img src="assets/promos/earthmover-home.jpg" alt="Earthmover pack"><div><h2>Earthmover</h2><small>Show Time</small><b>🟡 1,500</b><button data-action="shop-details">Details</button></div></article>
+    </div>
+  </section>
+
+  <!-- ACADEMY -->
+  <section class="screen primary-screen" id="screen-academy">
+    <div class="page-title"><h1>Academy</h1><p>Training, missions and learning through play</p></div>
+    <div class="academy-grid">
+      <article class="academy-card"><div class="academy-art">01</div><h2>Basics of Defending</h2><p>Learn the basic defensive controls.</p><button data-action="academy-open">Details</button></article>
+      <article class="academy-card"><div class="academy-art">02</div><h2>Learning Through Pass</h2><p>Improve passing and possession.</p><button data-action="academy-open">Details</button></article>
+      <article class="academy-card"><div class="academy-art">03</div><h2>First Pitch</h2><p>Take your first steps on the pitch.</p><button data-screen="match-modes">Start</button></article>
+    </div>
+  </section>
+
+  <!-- EXTRAS -->
+  <section class="screen primary-screen" id="screen-extras">
+    <div class="page-title"><h1>Extras</h1><p>Additional game information and settings</p></div>
+    <div class="extras-grid">
+      <button class="extra-tile" data-action="inbox"><span>✉</span><b>Inbox</b><small>Event rewards and messages</small></button>
+      <button class="extra-tile" data-screen="play-settings"><span>⚙</span><b>Play Settings</b><small>Control and match settings</small></button>
+      <button class="extra-tile" data-action="badges"><span>♢</span><b>Badges</b><small>View collected badges</small></button>
+      <button class="extra-tile" data-action="user-info"><span>♙</span><b>User Personal Information</b><small>Review your account details</small></button>
+      <button class="extra-tile" data-action="gallery"><span>▧</span><b>Gallery</b><small>View gallery items</small></button>
+      <button class="extra-tile" data-action="block-list"><span>⊘</span><b>Block List</b><small>Manage blocked users</small></button>
+    </div>
+  </section>
+
+  <!-- MATCH MODE -->
+  <section class="screen sub-screen" id="screen-match-modes">
+    <div class="mode-cards">
+      <button class="mode-card tournament" data-action="select-mode" data-mode="Tournament">
+        <div class="mode-image">ROUND 3<br>RANKING EVENT</div><div class="mode-copy"><h2>Tournament</h2><p>Take part in tournament-based Events.</p></div>
+      </button>
+      <button class="mode-card events" data-action="select-mode" data-mode="Events">
+        <div class="mode-image">EVENTS</div><div class="mode-copy"><h2>Events</h2><p>Take part in Events and earn amazing rewards!</p></div>
+      </button>
+      <button class="mode-card league" data-action="select-mode" data-mode="eFootball League">
+        <div class="mode-image">eFOOTBALL<br>LEAGUE</div><div class="mode-copy"><h2>eFootball™ League</h2><p>Aim for Division promotion!</p></div>
+      </button>
+      <button class="mode-card firstpitch" data-action="select-mode" data-mode="First Pitch">
+        <div class="mode-image">FIRST PITCH</div><div class="mode-copy"><h2>First Pitch</h2><p>Win matches and develop your players.</p></div>
+      </button>
+    </div>
+    <div class="sub-bottom"><button class="back-btn" data-screen="home">〈 Back</button><button class="outline-blue" data-action="mode-guide">Mode Guide</button></div>
+  </section>
+
+  <!-- MY TEAM -->
+  <section class="screen sub-screen" id="screen-my-team">
+    <div class="myteam-layout">
+      <div class="myteam-menu">
+        <button data-screen="gameplan"><span class="menu-blue-icon">▣</span><b>Game Plan</b></button>
+        <button data-action="match-history"><span class="menu-blue-icon">▣</span><b>Match History</b></button>
+        <button data-action="event-settings"><span class="menu-blue-icon">⚙</span><b>Event Settings</b></button>
+        <button data-action="advice"><span class="menu-blue-icon">●</span><b>Advice</b></button>
+      </div>
+      <div class="myteam-panel">
+        <h1>Spanish Clubs</h1>
+        <h2>Next reward in 1,000 points</h2>
+        <div class="reward-box"><div class="gp-big">G</div><div><small>Rewards</small><b>30,000 GP</b></div></div>
+        <div class="team-stat"><span>🟢 Total Points</span><b>0</b></div>
+        <div class="team-stat"><span>🔵 Match Level</span><b>Legend</b></div>
+      </div>
+    </div>
+    <div class="sub-bottom"><button class="back-btn" data-screen="home">〈 Back</button></div>
+  </section>
+
+  <!-- GAME PLAN -->
+  <section class="screen sub-screen gameplan-screen" id="screen-gameplan">
+    <div class="gameplan-layout">
+      <aside class="team-rail">
+        <button class="manager-portrait" data-action="manager-details" title="Manager details"><img src="assets/manager-mourinho.jpg" alt="Manager portrait"></button>
+        <button class="crest-tile" data-action="club-details"><img src="assets/club-mdc.jpg" alt="Madrid Chamartin B crest"></button>
+        <button class="shirt-tile" data-action="shirt-home" aria-label="Home kit">👕</button>
+        <button class="shirt-tile" data-action="shirt-away" aria-label="Away kit">👕</button>
+        <button class="back-btn rail-back" data-screen="my-team">〈 Back</button>
+      </aside>
+      <div class="pitch-column">
+        <div class="pitch-heading"><b id="currentFormationLabel" data-screen="set-formation">5-2-1-2</b><b id="currentPlaystyleLabel" data-screen="set-formation">Long Ball Counter</b></div>
+        <div class="squad-pitch" id="squadPitch">
+          <div class="pitch-marking center-circle"></div><div class="pitch-marking halfway"></div>
+          <div class="pitch-marking box-top"></div><div class="pitch-marking box-bottom"></div><div class="pitch-marking goal-top"></div><div class="pitch-marking goal-bottom"></div>
+          <div class="pitch-cards" id="pitchCards">
+            <button class="player-card" data-slot="cf-left" style="left:32.6%;top:9.3%"><img src="assets/players/cf-left.jpg" alt="Centre forward card"></button>
+            <button class="player-card" data-slot="cf-right" style="left:54.8%;top:9.3%"><img src="assets/players/cf-right.jpg" alt="Centre forward card"></button>
+            <button class="player-card" data-slot="amf" style="left:43.8%;top:27.2%"><img src="assets/players/amf.jpg" alt="Attacking midfielder card"></button>
+            <button class="player-card" data-slot="dmf-left" style="left:32.6%;top:43.8%"><img src="assets/players/dmf-left.jpg" alt="Defensive midfielder card"></button>
+            <button class="player-card" data-slot="dmf-right" style="left:54.8%;top:43.8%"><img src="assets/players/dmf-right.jpg" alt="Defensive midfielder card"></button>
+            <button class="player-card" data-slot="lb" style="left:6.5%;top:60.1%"><img src="assets/players/lb.jpg" alt="Left back card"></button>
+            <button class="player-card" data-slot="cb-left" style="left:24.2%;top:63.5%"><img src="assets/players/cb-left.jpg" alt="Centre back card"></button>
+            <button class="player-card" data-slot="cb-mid" style="left:43.8%;top:63.5%"><img src="assets/players/cb-mid.jpg" alt="Centre back card"></button>
+            <button class="player-card" data-slot="cb-right" style="left:63.1%;top:63.5%"><img src="assets/players/cb-right.jpg" alt="Centre back card"></button>
+            <button class="player-card" data-slot="rb" style="left:80.8%;top:60.1%"><img src="assets/players/rb.jpg" alt="Right back card"></button>
+            <button class="player-card goalkeeper" data-slot="gk" style="left:43.8%;top:83.8%"><img src="assets/players/gk.jpg" alt="Goalkeeper card"></button>
+          </div>
+          <div class="pitch-tools"><button data-action="move-mode" title="Move players">✥</button><button data-action="swap-sides" title="Swap sides">⇧</button><button data-action="camera-mode" title="Camera view">◎</button></div>
+        </div>
+      </div>
+      <aside class="strength-rail">
+        <div class="collective-label">Collective<br>Strength</div>
+        <div class="collective-value" id="collectiveStrength">3205</div>
+        <button class="autopick-btn" data-action="auto-pick">Auto-Pick<br>Players</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SET FORMATION -->
+  <section class="screen sub-screen settings-reference-screen" id="screen-set-formation">
+    <div class="ref-page-heading"><h1>Set Formation</h1><p>Fluid Formations can be configured, and Formation presets can be selected.</p></div>
+    <div class="reference-panel formation-panel">
+      <button class="reference-row switch-row" data-action="fluid-toggle"><b>Fluid Formation</b><span class="switch" id="fluidSwitch"><i></i></span></button>
+      <button class="reference-row link-row" data-action="choose-formation"><b>Formation</b><span id="formationValue">5-2-1-2</span></button>
+      <button class="reference-row link-row" data-action="choose-attacking"><b>Attacking Formation</b><span id="attackingValue">5-2-1-2</span></button>
+      <button class="reference-row link-row" data-action="choose-defending"><b>Defensive Formation</b><span id="defendingValue">5-2-1-2</span></button>
+    </div>
+    <div class="settings-footer"><button class="back-btn" data-screen="gameplan">〈 Back</button></div>
+  </section>
+
+  <!-- PLAY SETTINGS -->
+  <section class="screen sub-screen settings-reference-screen" id="screen-play-settings">
+    <div class="ref-page-heading"><h1>Play Settings</h1><p>Basic Controls</p></div>
+    <div class="reference-panel controls-panel">
+      <button class="reference-row option-row" data-setting="Smart Assist"><b>Smart Assist</b><span id="v-smart">On　›</span></button>
+      <button class="reference-row option-row" data-setting="Control Type"><b>Control Type</b><span id="v-control">Virtual Pad　›</span></button>
+      <button class="reference-row option-row" data-setting="Directional Stick"><b>Directional Stick</b><span id="v-stick">Fixed　›</span></button>
+      <button class="reference-row option-row" data-setting="Cursor Change"><b>Cursor Change</b><span id="v-cursor">Assisted　›</span></button>
+      <button class="reference-row option-row" data-setting="Movement Input Range"><b>Movement Input Range</b><span id="v-range">Medium　›</span></button>
+      <button class="reference-row option-row" data-setting="Vibration"><b>Vibration</b><span id="v-vibration">Off　›</span></button>
+    </div>
+    <div class="settings-footer"><button class="back-btn" data-screen="gameplan">〈 Back</button><button class="outline-blue" data-screen="control-layout">Control Layout</button></div>
+  </section>
+
+  <!-- CONTROL LAYOUT -->
+  <section class="screen sub-screen settings-reference-screen" id="screen-control-layout">
+    <div class="control-tabs"><button class="control-tab active" data-control-side="attacking">Attacking</button><button class="control-tab" data-control-side="defending">Defending</button></div>
+    <div class="virtual-layout">
+      <div class="virtual-stick"><i></i></div>
+      <div class="virtual-actions attack-actions">
+        <button>Through</button><button>Shoot<br>(Clear)</button><button>Pass</button><button>Dash</button>
+      </div>
+      <div class="virtual-actions defend-actions hidden">
+        <button>Match-up</button><button>Tackle</button><button>Switch</button><button>Dash &amp;<br>Pressure</button>
+      </div>
+    </div>
+    <div class="settings-footer"><button class="back-btn" data-screen="play-settings">〈 Back</button><button class="round-tool" data-action="reset-controls">↶</button><button class="round-tool" data-action="move-controls">✥</button></div>
+  </section>
+
+  <!-- LIVE MATCH -->
+  <section class="screen sub-screen match-screen" id="screen-live-match">
+    <div class="match-video-wrap">
+      <video id="matchVideo" src="assets/reference-match.mp4" muted playsinline loop poster="assets/reference-match-poster.jpg" aria-label="Match gameplay reference clip"></video>
+    </div>
+    <div class="match-actions"><button class="back-btn" data-screen="match-modes">〈 Back</button><button class="outline-blue" data-action="video-toggle">Pause / Play</button><button class="outline-blue" data-action="toggle-sound">Sound Off</button><button class="outline-blue" data-screen="play-settings">Play Settings</button><button class="primary-blue" data-screen="match-result">Full Time Result 〉</button></div>
+    <p class="match-disclaimer">This is the supplied gameplay recording used as a visual reference. It is not a live, controllable 3D match engine.</p>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen sub-screen result-screen" id="screen-match-result">
+    <div class="result-heading"><h1>Madrid Chamartin B <b>0 <i>e</i> 3</b> Córdoba VB</h1><span>Full Time</span></div>
+    <div class="result-layout">
+      <img class="result-crest" src="assets/club-mdc-results.jpg" alt="Madrid Chamartin B crest">
+      <div class="result-table">
+      <div><b>48%</b><strong>Possession</strong><b>52%</b></div>
+      <div><b>1</b><strong>Shots</strong><b>0</b></div>
+      <div><b>1</b><strong>Shots on Target</strong><b>0</b></div>
+      <div><b>1</b><strong>Fouls</strong><b>0</b></div>
+      <div><b>1</b><strong>Offsides</strong><b>0</b></div>
+      <div><b>0</b><strong>Corner Kicks</strong><b>0</b></div>
+      <div><b>0</b><strong>Free Kicks</strong><b>1</b></div>
+      <div><b>25</b><strong>Passes</strong><b>26</b></div>
+      <div><b>17</b><strong>Successful Passes</strong><b>22</b></div>
+      <div><b>0</b><strong>Crosses</strong><b>0</b></div>
+      <div><b>4</b><strong>Interceptions</strong><b>4</b></div>
+      <div><b>2</b><strong>Tackles</strong><b>1</b></div>
+      <div><b>0</b><strong>Saves</strong><b>0</b></div>
+      </div>
+      <img class="result-crest" src="assets/club-cordoba.jpg" alt="Córdoba VB crest">
+    </div>
+    <div class="result-next"><button class="primary-blue" data-screen="home">Next 〉</button></div>
+    <p class="match-disclaimer">Displayed figures are transcribed from the supplied match recording.</p>
+  </section>
+</main>
+
+<div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" data-action="close-modal" aria-label="Close">×</button>
+    <h2 id="modalTitle">Details</h2>
+    <div id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"><button class="primary-blue" data-action="close-modal">Done</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer class="build-footer">PRIVATE REFERENCE BUILD · 2027 <span>Locally stored prototype</span></footer>
+<script src="js/app.js"></script>
+</body>
+</html>
